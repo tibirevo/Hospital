@@ -1,16 +1,20 @@
 package org.example.hospital.service;
 
+import org.example.hospital.model.Department;
 import org.example.hospital.model.Hospital;
 import org.example.hospital.repository.HospitalRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class HospitalService {
 
     private final HospitalRepository hospitalRepository;
+    private final DepartmentService departmentService;
 
-    public HospitalService(HospitalRepository hospitalRepository) {
+    public HospitalService(HospitalRepository hospitalRepository, DepartmentService departmentService) {
+        this.departmentService = departmentService;
         this.hospitalRepository = hospitalRepository;
     }
 
@@ -18,30 +22,34 @@ public class HospitalService {
         return hospitalRepository.findAll();
     }
 
+    public Hospital findByID(String id) {
+        return hospitalRepository.findById(id);
+    }
+
     public void save(Hospital hospital) {
         hospitalRepository.save(hospital);
     }
 
-    public Hospital findByID(String id) {
-        for (Hospital hospital : hospitalRepository.findAll()) {
-            if (hospital.getId() != null && hospital.getId().equals(id)) {
-                return hospital;
-            }
-        }
-        return null;
+    public void update(Hospital oldHospital, Hospital newHospital) {
+        hospitalRepository.update(oldHospital, newHospital);
     }
 
-    public void update(Hospital newHospital) {
-        Hospital oldHospital = hospitalRepository.findById(newHospital.getId());
-        if(oldHospital != null){
-            hospitalRepository.update(oldHospital, newHospital);
+    public void delete(Hospital hospital) {
+        if (hospital != null) {
+            deleteById(hospital.getId());
         }
     }
 
     public void deleteById(String id) {
         Hospital hospital = hospitalRepository.findById(id);
         if (hospital != null) {
-            hospitalRepository.delete(hospital);
+            return;
         }
+        for(Department department : departmentService.findAll()) {
+            if (id.equals(department.getHospitalId())) {
+                departmentService.deleteById(department.getId());
+            }
+        }
+        hospitalRepository.delete(hospital);
     }
 }
