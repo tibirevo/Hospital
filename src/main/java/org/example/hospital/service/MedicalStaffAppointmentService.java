@@ -1,6 +1,5 @@
 package org.example.hospital.service;
 
-import org.example.hospital.model.Appointment;
 import org.example.hospital.model.MedicalStaffAppointment;
 import org.example.hospital.repository.AppointmentRepository;
 import org.example.hospital.repository.DoctorRepository;
