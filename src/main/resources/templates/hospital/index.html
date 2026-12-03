@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Hospitals</title></head>
+<head th:replace="~{fragments/layout :: head('Hospitals')}"></head>
 <body>
-<h1>Hospitals List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Hospitals</h1>
 <p><a th:href="@{/hospital/new}">Add New Hospital</a></p>
-<table border="1">
+<table>
     <thead>
-    <tr><th>ID</th><th>Name</th><th>City</th><th>Address</th><th>Phone Number</th><th>Actions</th></tr>
+    <tr><th>ID</th><th>Name</th><th>City</th><th>Address</th><th>Phone</th><th>Actions</th></tr>
     </thead>
     <tbody>
     <tr th:each="item : ${hospitals}">

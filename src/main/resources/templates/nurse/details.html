@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Nurse Details</title></head>
+<head th:replace="~{fragments/layout :: head('Nurse Details')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Nurse Details</h1>
 <p><strong>ID:</strong> <span th:text="${nurse.id}"></span></p>
 <p><strong>Name:</strong> <span th:text="${nurse.name}"></span></p>
-<p><strong>Department ID:</strong> <span th:text="${nurse.departmentId}"></span></p>
+<p><strong>Department:</strong>
+    <a th:if="${department != null}" th:href="@{'/department/' + ${department.id}}" th:text="${department.id} + ' - ' + ${department.name}"></a>
+    <span th:if="${department == null}" th:text="${nurse.departmentId}"></span>
+</p>
 <p><strong>Qualification Level:</strong> <span th:text="${nurse.qualificationLevel}"></span></p>
+
+<h2>Assigned Appointments</h2>
+<p th:if="${#lists.isEmpty(appointments)}">Nu exista programari asignate.</p>
+<ul th:unless="${#lists.isEmpty(appointments)}">
+    <li th:each="a : ${appointments}"><a th:href="@{'/appointment/' + ${a.id}}" th:text="${a.id} + ' - ' + ${a.admissionDate} + ' (' + ${a.status} + ')'"></a></li>
+</ul>
 <p><a th:href="@{'/nurse/' + ${nurse.id} + '/edit'}">Edit</a> | <a th:href="@{/nurse}">Back to List</a></p>
 </body>
 </html>

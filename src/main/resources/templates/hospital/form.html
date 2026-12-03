@@ -1,36 +1,20 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Hospital</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Hospital')}"></head>
 <body>
-<h1>Create Hospital</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Hospital</h1>
 <form th:action="@{/hospital}" th:object="${hospital}" method="post">
-    <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
-    <div>
-        <label>Name:</label>
-        <input type="text" th:field="*{name}" />
-    </div>
-    <div>
-        <label>City:</label>
-        <input type="text" th:field="*{city}" />
-    </div>
-    <div>
-        <label>Address:</label>
-        <input type="text" th:field="*{address}" />
-    </div>
-    <div>
-        <label>Phone Number:</label>
-        <input type="text" th:field="*{phoneNumber}" />
-    </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
+    <div><label>City:</label><input type="text" th:field="*{city}" /><span class="error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span></div>
+    <div><label>Address:</label><input type="text" th:field="*{address}" /><span class="error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span></div>
+    <div><label>Phone Number:</label><input type="text" th:field="*{phoneNumber}" /><span class="error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></span></div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/hospital}">Back to List</a></p>
 </body>
 </html>

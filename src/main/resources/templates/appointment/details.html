@@ -1,14 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Appointment Details</title></head>
+<head th:replace="~{fragments/layout :: head('Appointment Details')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Appointment Details</h1>
 <p><strong>ID:</strong> <span th:text="${appointment.id}"></span></p>
-<p><strong>Patient ID:</strong> <span th:text="${appointment.patientId}"></span></p>
-<p><strong>Department ID:</strong> <span th:text="${appointment.departmentId}"></span></p>
-<p><strong>Room ID:</strong> <span th:text="${appointment.roomId}"></span></p>
+<p><strong>Patient:</strong>
+    <a th:if="${patient != null}" th:href="@{'/patient/' + ${patient.id}}" th:text="${patient.id} + ' - ' + ${patient.name}"></a>
+    <span th:if="${patient == null}" th:text="${appointment.patientId}"></span>
+</p>
+<p><strong>Department:</strong>
+    <a th:if="${department != null}" th:href="@{'/department/' + ${department.id}}" th:text="${department.id} + ' - ' + ${department.name}"></a>
+    <span th:if="${department == null}" th:text="${appointment.departmentId}"></span>
+</p>
+<p><strong>Room:</strong>
+    <a th:if="${room != null}" th:href="@{'/room/' + ${room.id}}" th:text="${room.id} + ' - Nr. ' + ${room.number}"></a>
+    <span th:if="${room == null}" th:text="${appointment.roomId}"></span>
+</p>
 <p><strong>Admission Date:</strong> <span th:text="${appointment.admissionDate}"></span></p>
 <p><strong>Status:</strong> <span th:text="${appointment.status}"></span></p>
+
+<h2>Assigned Doctors</h2>
+<p th:if="${#lists.isEmpty(assignedDoctors)}">Nu exista doctori asignati.</p>
+<ul th:unless="${#lists.isEmpty(assignedDoctors)}">
+    <li th:each="d : ${assignedDoctors}"><a th:href="@{'/doctor/' + ${d.id}}" th:text="${d.id} + ' - ' + ${d.name}"></a></li>
+</ul>
+
+<h2>Assigned Nurses</h2>
+<p th:if="${#lists.isEmpty(assignedNurses)}">Nu exista asistente asignate.</p>
+<ul th:unless="${#lists.isEmpty(assignedNurses)}">
+    <li th:each="n : ${assignedNurses}"><a th:href="@{'/nurse/' + ${n.id}}" th:text="${n.id} + ' - ' + ${n.name}"></a></li>
+</ul>
 <p><a th:href="@{'/appointment/' + ${appointment.id} + '/edit'}">Edit</a> | <a th:href="@{/appointment}">Back to List</a></p>
 </body>
 </html>

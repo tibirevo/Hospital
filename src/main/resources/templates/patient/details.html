@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Patient Details</title></head>
+<head th:replace="~{fragments/layout :: head('Patient Details')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Patient Details</h1>
 <p><strong>ID:</strong> <span th:text="${patient.id}"></span></p>
 <p><strong>Name:</strong> <span th:text="${patient.name}"></span></p>
 <p><strong>Birth Date:</strong> <span th:text="${patient.birthDate}"></span></p>
 <p><strong>Diagnosis:</strong> <span th:text="${patient.diagnosis}"></span></p>
+
+<h2>Appointments</h2>
+<p th:if="${#lists.isEmpty(appointments)}">Pacientul nu are programari.</p>
+<ul th:unless="${#lists.isEmpty(appointments)}">
+    <li th:each="a : ${appointments}"><a th:href="@{'/appointment/' + ${a.id}}" th:text="${a.id} + ' - ' + ${a.admissionDate} + ' (' + ${a.status} + ')'"></a></li>
+</ul>
 <p><a th:href="@{'/patient/' + ${patient.id} + '/edit'}">Edit</a> | <a th:href="@{/patient}">Back to List</a></p>
 </body>
 </html>

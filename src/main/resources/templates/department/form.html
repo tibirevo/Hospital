@@ -1,28 +1,25 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Department</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Department')}"></head>
 <body>
-<h1>Create Department</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Department</h1>
 <form th:action="@{/department}" th:object="${department}" method="post">
-    <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
     <div>
-        <label>Name:</label>
-        <input type="text" th:field="*{name}" />
-    </div>
-    <div>
-        <label>Hospital ID:</label>
-        <input type="text" th:field="*{hospitalId}" />
+        <label>Hospital:</label>
+        <select th:field="*{hospitalId}">
+            <option value="">-- Select Hospital --</option>
+            <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.id} + ' - ' + ${h.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('hospitalId')}" th:errors="*{hospitalId}"></span>
     </div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/department}">Back to List</a></p>
 </body>
 </html>

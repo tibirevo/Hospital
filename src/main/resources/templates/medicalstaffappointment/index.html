@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Medical Staff Appointments</title></head>
+<head th:replace="~{fragments/layout :: head('Medical Staff Appointments')}"></head>
 <body>
-<h1>Medical Staff Appointments List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Medical Staff Appointments</h1>
 <p><a th:href="@{/medicalstaffappointment/new}">Add New Assignment</a></p>
-<table border="1">
-    <thead>
-    <tr><th>ID</th><th>Appointment ID</th><th>Medical Staff ID</th><th>Actions</th></tr>
-    </thead>
+<table>
+    <thead><tr><th>ID</th><th>Appointment ID</th><th>Medical Staff ID</th><th>Actions</th></tr></thead>
     <tbody>
     <tr th:each="item : ${medicalStaffAppointments}">
         <td th:text="${item.id}"></td>
-        <td th:text="${item.appointmentId}"></td>
+        <td><a th:href="@{'/appointment/' + ${item.appointmentId}}" th:text="${item.appointmentId}"></a></td>
         <td th:text="${item.medicalStaffId}"></td>
         <td>
             <a th:href="@{'/medicalstaffappointment/' + ${item.id}}">Details</a> |
