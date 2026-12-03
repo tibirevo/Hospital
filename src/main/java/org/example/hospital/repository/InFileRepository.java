@@ -28,7 +28,7 @@ public abstract class InFileRepository<T> implements CrudRepository<T> {
     }
 
     private void loadFromFile() {
-        if (!file.exists()) {
+        if (!file.exists() || file.length() == 0) {
             items = new ArrayList<>();
             return;
         }
@@ -80,6 +80,8 @@ public abstract class InFileRepository<T> implements CrudRepository<T> {
     public List<T> findAll() {
         return new ArrayList<>(items);
     }
+
+    @Override
     public T findById(String id) {
         for (int i = 0; i < items.size(); i++) {
             T current = items.get(i);
