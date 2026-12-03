@@ -1,4 +1,5 @@
 package org.example.hospital.service;
+
 import org.example.hospital.model.MedicalStaffAppointment;
 import org.example.hospital.model.Nurse;
 import org.example.hospital.repository.DepartmentRepository;
@@ -11,29 +12,23 @@ import java.util.List;
 
 @Service
 public class NurseService {
-
     private final NurseRepository repository;
     private final DepartmentRepository departmentRepository;
-    private final MedicalStaffAppointmentService msaService;
     private final DoctorRepository doctorRepository;
+    private final MedicalStaffAppointmentService msaService;
 
     public NurseService(NurseRepository repository,
                         DepartmentRepository departmentRepository,
-                        MedicalStaffAppointmentService msaService,
-                        DoctorRepository doctorRepository) {
+                        DoctorRepository doctorRepository,
+                        MedicalStaffAppointmentService msaService) {
         this.repository = repository;
         this.departmentRepository = departmentRepository;
-        this.msaService = msaService;
         this.doctorRepository = doctorRepository;
+        this.msaService = msaService;
     }
 
-    public List<Nurse> findAll() {
-        return repository.findAll();
-    }
-
-    public Nurse findById(String id) {
-        return repository.findById(id);
-    }
+    public List<Nurse> findAll() { return repository.findAll(); }
+    public Nurse findById(String id) { return repository.findById(id); }
 
     public List<Nurse> findByDepartmentId(String departmentId) {
         List<Nurse> result = new ArrayList<>();
@@ -74,5 +69,4 @@ public class NurseService {
         }
         repository.delete(nurse);
     }
-}
 }
