@@ -33,6 +33,10 @@ public class Department {
 
     @OneToMany(mappedBy = "department")
     @JsonIgnore
+    private List<MedicalStaff> medicalStaff = new ArrayList<>();
+
+    @OneToMany(mappedBy = "department")
+    @JsonIgnore
     private List<Appointment> appointments = new ArrayList<>();
 
     public Department() {}
@@ -43,51 +47,18 @@ public class Department {
         this.hospitalId = hospitalId;
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getHospitalId() {
-        return hospitalId;
-    }
-
-    public void setHospitalId(String hospitalId) {
-        this.hospitalId = hospitalId;
-    }
-
-    public List<Room> getRooms(){
-        return rooms;
-    }
-
-    public void setRooms(List<Room> rooms){
-        this.rooms = rooms;
-    }
-
-    public List<MedicalStaff> getMedicalStaff(){
-        return medicalStaff;
-    }
-
-    public void setMedicalStaff(List<MedicalStaff> medicalStaff){
-        this.medicalStaff = medicalStaff;
-    }
-
-    public List<Appointment> getAppointments(){
-        return appointments;
-    }
-
-    public void setAppointments(List<Appointment> appointments){
-        this.appointments = appointments;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getHospitalId() { return hospitalId; }
+    public void setHospitalId(String hospitalId) { this.hospitalId = hospitalId; }
+    public Hospital getHospital() { return hospital; }
+    public void setHospital(Hospital hospital) { this.hospital = hospital; }
+    public List<Room> getRooms() { return rooms; }
+    public void setRooms(List<Room> rooms) { this.rooms = rooms; }
+    public List<MedicalStaff> getMedicalStaff() { return medicalStaff; }
+    public void setMedicalStaff(List<MedicalStaff> medicalStaff) { this.medicalStaff = medicalStaff; }
+    public List<Appointment> getAppointments() { return appointments; }
+    public void setAppointments(List<Appointment> appointments) { this.appointments = appointments; }
 }
