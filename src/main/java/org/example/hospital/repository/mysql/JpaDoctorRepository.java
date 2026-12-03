@@ -5,5 +5,4 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 @Profile("mysql")
-public interface JpaDoctorRepository extends JpaRepository<Doctor, String> {
-}
+public interface JpaDoctorRepository extends JpaRepository<Doctor, String> {}
