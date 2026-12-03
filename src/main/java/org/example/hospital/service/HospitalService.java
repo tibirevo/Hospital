@@ -21,7 +21,7 @@ public class HospitalService {
         return repository.findAll();
     }
 
-    public Hospital findByID(String id) {
+    public Hospital findById(String id) {
         return repository.findById(id);
     }
 
