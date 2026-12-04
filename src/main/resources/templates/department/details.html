@@ -1,11 +1,40 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Department Details</title></head>
+<head th:replace="~{fragments/layout :: head('Department Details')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Department Details</h1>
 <p><strong>ID:</strong> <span th:text="${department.id}"></span></p>
 <p><strong>Name:</strong> <span th:text="${department.name}"></span></p>
-<p><strong>Hospital ID:</strong> <span th:text="${department.hospitalId}"></span></p>
+<p><strong>Hospital:</strong>
+    <a th:if="${hospital != null}" th:href="@{'/hospital/' + ${hospital.id}}" th:text="${hospital.id} + ' - ' + ${hospital.name}"></a>
+    <span th:if="${hospital == null}" th:text="${department.hospitalId}"></span>
+</p>
+
+<h2>Rooms</h2>
+<p th:if="${#lists.isEmpty(rooms)}">Nu exista camere.</p>
+<ul th:unless="${#lists.isEmpty(rooms)}">
+    <li th:each="r : ${rooms}"><a th:href="@{'/room/' + ${r.id}}" th:text="${r.id} + ' - Nr. ' + ${r.number} + ' (' + ${r.status} + ')'"></a></li>
+</ul>
+
+<h2>Doctors</h2>
+<p th:if="${#lists.isEmpty(doctors)}">Nu exista doctori.</p>
+<ul th:unless="${#lists.isEmpty(doctors)}">
+    <li th:each="d : ${doctors}"><a th:href="@{'/doctor/' + ${d.id}}" th:text="${d.id} + ' - ' + ${d.name} + ' (' + ${d.specialization} + ')'"></a></li>
+</ul>
+
+<h2>Nurses</h2>
+<p th:if="${#lists.isEmpty(nurses)}">Nu exista asistente.</p>
+<ul th:unless="${#lists.isEmpty(nurses)}">
+    <li th:each="n : ${nurses}"><a th:href="@{'/nurse/' + ${n.id}}" th:text="${n.id} + ' - ' + ${n.name} + ' (' + ${n.qualificationLevel} + ')'"></a></li>
+</ul>
+
+<h2>Appointments</h2>
+<p th:if="${#lists.isEmpty(appointments)}">Nu exista programari.</p>
+<ul th:unless="${#lists.isEmpty(appointments)}">
+    <li th:each="a : ${appointments}"><a th:href="@{'/appointment/' + ${a.id}}" th:text="${a.id} + ' - ' + ${a.admissionDate} + ' (' + ${a.status} + ')'"></a></li>
+</ul>
+
 <p><a th:href="@{'/department/' + ${department.id} + '/edit'}">Edit</a> | <a th:href="@{/department}">Back to List</a></p>
 </body>
 </html>

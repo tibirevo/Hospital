@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hospital Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Hospital Management System</h1>
+<p><strong>Profil activ:</strong> <span th:text="${activeProfile}"></span></p>
+<ul>
+    <li><a th:href="@{/hospital}">Hospitals</a></li>
+    <li><a th:href="@{/department}">Departments</a></li>
+    <li><a th:href="@{/room}">Rooms</a></li>
+    <li><a th:href="@{/doctor}">Doctors</a></li>
+    <li><a th:href="@{/nurse}">Nurses</a></li>
+    <li><a th:href="@{/patient}">Patients</a></li>
+    <li><a th:href="@{/appointment}">Appointments</a></li>
+    <li><a th:href="@{/medicalstaffappointment}">Medical Staff Appointments</a></li>
+</ul>
+</body>
+</html>

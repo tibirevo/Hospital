@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Edit Department</title></head>
+<head th:replace="~{fragments/layout :: head('Edit Department')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Edit Department</h1>
 <form th:action="@{'/department/' + ${department.id} + '/edit'}" th:object="${department}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
     <div><label>ID:</label><input type="text" th:field="*{id}" readonly /></div>
-    <div><label>Name:</label><input type="text" th:field="*{name}" /></div>
-    <div><label>Hospital ID:</label><input type="text" th:field="*{hospitalId}" /></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
+    <div>
+        <label>Hospital:</label>
+        <select th:field="*{hospitalId}">
+            <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.id} + ' - ' + ${h.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('hospitalId')}" th:errors="*{hospitalId}"></span>
+    </div>
     <button type="submit">Update</button>
 </form>
 <p><a th:href="@{/department}">Back to List</a></p>

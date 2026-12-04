@@ -1,24 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Nurses</title></head>
+<head th:replace="~{fragments/layout :: head('Nurses')}"></head>
 <body>
-<h1>Nurses List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Nurses</h1>
 <p><a th:href="@{/nurse/new}">Add New Nurse</a></p>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Department ID</th>
-        <th>Qualification</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
+<table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Qualification</th><th>Actions</th></tr></thead>
     <tbody>
     <tr th:each="item : ${nurses}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
-        <td th:text="${item.departmentId}"></td>
+        <td><a th:href="@{'/department/' + ${item.departmentId}}" th:text="${item.departmentId}"></a></td>
         <td th:text="${item.qualificationLevel}"></td>
         <td>
             <a th:href="@{'/nurse/' + ${item.id}}">Details</a> |

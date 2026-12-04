@@ -1,12 +1,22 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Edit Nurse</title></head>
+<head th:replace="~{fragments/layout :: head('Edit Nurse')}"></head>
 <body>
+<div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Edit Nurse</h1>
 <form th:action="@{'/nurse/' + ${nurse.id} + '/edit'}" th:object="${nurse}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
     <div><label>ID:</label><input type="text" th:field="*{id}" readonly /></div>
-    <div><label>Name:</label><input type="text" th:field="*{name}" /></div>
-    <div><label>Department ID:</label><input type="text" th:field="*{departmentId}" /></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
+    <div>
+        <label>Department:</label>
+        <select th:field="*{departmentId}">
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
+    </div>
     <div>
         <label>Qualification Level:</label>
         <select th:field="*{qualificationLevel}">
@@ -14,6 +24,7 @@
             <option value="SENIOR">SENIOR</option>
             <option value="HEAD">HEAD</option>
         </select>
+        <span class="error" th:if="${#fields.hasErrors('qualificationLevel')}" th:errors="*{qualificationLevel}"></span>
     </div>
     <button type="submit">Update</button>
 </form>

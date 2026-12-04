@@ -1,39 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Room</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Room')}"></head>
 <body>
-<h1>Create Room</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Room</h1>
 <form th:action="@{/room}" th:object="${room}" method="post">
-    <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
+    <div><label>Number:</label><input type="text" th:field="*{number}" /><span class="error" th:if="${#fields.hasErrors('number')}" th:errors="*{number}"></span></div>
+    <div><label>Capacity:</label><input type="number" th:field="*{capacity}" /><span class="error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></span></div>
     <div>
-        <label>Number:</label>
-        <input type="text" th:field="*{number}" />
-    </div>
-    <div>
-        <label>Capacity:</label>
-        <input type="number" th:field="*{capacity}" />
-    </div>
-    <div>
-        <label>Department ID:</label>
-        <input type="text" th:field="*{departmentId}" />
+        <label>Department:</label>
+        <select th:field="*{departmentId}">
+            <option value="">-- Select Department --</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
     </div>
     <div>
         <label>Status:</label>
         <select th:field="*{status}">
+            <option value="">-- Select Status --</option>
             <option value="AVAILABLE">AVAILABLE</option>
             <option value="OCCUPIED">OCCUPIED</option>
         </select>
+        <span class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
     </div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/room}">Back to List</a></p>
 </body>
 </html>

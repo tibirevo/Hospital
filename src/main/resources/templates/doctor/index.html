@@ -1,30 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Doctors</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Doctors')}"></head>
 <body>
-<h1>Doctors List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Doctors</h1>
 <p><a th:href="@{/doctor/new}">Add New Doctor</a></p>
-
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Department ID</th>
-        <th>License Number</th>
-        <th>Specialization</th>
-        <th>Years of Experience</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
+<table>
+    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>License</th><th>Specialization</th><th>Experience</th><th>Actions</th></tr></thead>
     <tbody>
     <tr th:each="item : ${doctors}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
-        <td th:text="${item.departmentId}"></td>
+        <td><a th:href="@{'/department/' + ${item.departmentId}}" th:text="${item.departmentId}"></a></td>
         <td th:text="${item.licenseNumber}"></td>
         <td th:text="${item.specialization}"></td>
         <td th:text="${item.yearsOfExperience}"></td>

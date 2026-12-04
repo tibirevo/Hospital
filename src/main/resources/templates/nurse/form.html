@@ -1,36 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Nurse</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Nurse')}"></head>
 <body>
-<h1>Create Nurse</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Nurse</h1>
 <form th:action="@{/nurse}" th:object="${nurse}" method="post">
-    <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
     <div>
-        <label>Name:</label>
-        <input type="text" th:field="*{name}" />
-    </div>
-    <div>
-        <label>Department ID:</label>
-        <input type="text" th:field="*{departmentId}" />
+        <label>Department:</label>
+        <select th:field="*{departmentId}">
+            <option value="">-- Select Department --</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
     </div>
     <div>
         <label>Qualification Level:</label>
         <select th:field="*{qualificationLevel}">
+            <option value="">-- Select Level --</option>
             <option value="JUNIOR">JUNIOR</option>
             <option value="SENIOR">SENIOR</option>
             <option value="HEAD">HEAD</option>
         </select>
+        <span class="error" th:if="${#fields.hasErrors('qualificationLevel')}" th:errors="*{qualificationLevel}"></span>
     </div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/nurse}">Back to List</a></p>
 </body>
 </html>

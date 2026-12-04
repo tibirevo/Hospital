@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Appointments</title></head>
+<head th:replace="~{fragments/layout :: head('Appointments')}"></head>
 <body>
-<h1>Appointments List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Appointments</h1>
 <p><a th:href="@{/appointment/new}">Add New Appointment</a></p>
-<table border="1">
-    <thead>
-    <tr><th>ID</th><th>Patient ID</th><th>Department ID</th><th>Room ID</th><th>Admission Date</th><th>Status</th><th>Actions</th></tr>
-    </thead>
+<table>
+    <thead><tr><th>ID</th><th>Patient</th><th>Department</th><th>Room</th><th>Admission Date</th><th>Status</th><th>Actions</th></tr></thead>
     <tbody>
     <tr th:each="item : ${appointments}">
         <td th:text="${item.id}"></td>
-        <td th:text="${item.patientId}"></td>
-        <td th:text="${item.departmentId}"></td>
-        <td th:text="${item.roomId}"></td>
+        <td><a th:href="@{'/patient/' + ${item.patientId}}" th:text="${item.patientId}"></a></td>
+        <td><a th:href="@{'/department/' + ${item.departmentId}}" th:text="${item.departmentId}"></a></td>
+        <td><a th:href="@{'/room/' + ${item.roomId}}" th:text="${item.roomId}"></a></td>
         <td th:text="${item.admissionDate}"></td>
         <td th:text="${item.status}"></td>
         <td>

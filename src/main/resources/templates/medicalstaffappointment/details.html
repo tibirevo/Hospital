@@ -1,11 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Assignment Details</title></head>
+<head th:replace="~{fragments/layout :: head('Assignment Details')}"></head>
 <body>
-<h1>Medical Staff Appointment Details</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Medical Staff Assignment Details</h1>
 <p><strong>ID:</strong> <span th:text="${medicalStaffAppointment.id}"></span></p>
-<p><strong>Appointment ID:</strong> <span th:text="${medicalStaffAppointment.appointmentId}"></span></p>
-<p><strong>Medical Staff ID:</strong> <span th:text="${medicalStaffAppointment.medicalStaffId}"></span></p>
+<p><strong>Appointment:</strong>
+    <a th:if="${appointment != null}" th:href="@{'/appointment/' + ${appointment.id}}" th:text="${appointment.id} + ' (' + ${appointment.admissionDate} + ')'"></a>
+    <span th:if="${appointment == null}" th:text="${medicalStaffAppointment.appointmentId}"></span>
+</p>
+<p><strong>Medical Staff (<span th:text="${staffType}"></span>):</strong>
+    <a th:if="${staffType == 'Doctor' and staffMember != null}" th:href="@{'/doctor/' + ${staffMember.id}}" th:text="${staffMember.id} + ' - ' + ${staffMember.name}"></a>
+    <a th:if="${staffType == 'Nurse' and staffMember != null}" th:href="@{'/nurse/' + ${staffMember.id}}" th:text="${staffMember.id} + ' - ' + ${staffMember.name}"></a>
+    <span th:if="${staffMember == null}" th:text="${medicalStaffAppointment.medicalStaffId}"></span>
+</p>
 <p><a th:href="@{'/medicalstaffappointment/' + ${medicalStaffAppointment.id} + '/edit'}">Edit</a> | <a th:href="@{/medicalstaffappointment}">Back to List</a></p>
 </body>
 </html>

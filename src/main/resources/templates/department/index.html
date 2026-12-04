@@ -1,18 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Departments</title></head>
+<head th:replace="~{fragments/layout :: head('Departments')}"></head>
 <body>
-<h1>Departments List</h1>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Departments</h1>
 <p><a th:href="@{/department/new}">Add New Department</a></p>
-<table border="1">
-    <thead>
-    <tr><th>ID</th><th>Name</th><th>Hospital ID</th><th>Actions</th></tr>
-    </thead>
+<table>
+    <thead><tr><th>ID</th><th>Name</th><th>Hospital ID</th><th>Actions</th></tr></thead>
     <tbody>
     <tr th:each="item : ${departments}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
-        <td th:text="${item.hospitalId}"></td>
+        <td><a th:href="@{'/hospital/' + ${item.hospitalId}}" th:text="${item.hospitalId}"></a></td>
         <td>
             <a th:href="@{'/department/' + ${item.id}}">Details</a> |
             <a th:href="@{'/department/' + ${item.id} + '/edit'}">Edit</a> |

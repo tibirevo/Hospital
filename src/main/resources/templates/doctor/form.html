@@ -1,40 +1,28 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Doctor</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Doctor')}"></head>
 <body>
-<h1>Create Doctor</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Doctor</h1>
 <form th:action="@{/doctor}" th:object="${doctor}" method="post">
-    <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
     </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
+    <div><label>Name:</label><input type="text" th:field="*{name}" /><span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span></div>
     <div>
-        <label>Name:</label>
-        <input type="text" th:field="*{name}" />
+        <label>Department:</label>
+        <select th:field="*{departmentId}">
+            <option value="">-- Select Department --</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
     </div>
-    <div>
-        <label>Department ID:</label>
-        <input type="text" th:field="*{departmentId}" />
-    </div>
-    <div>
-        <label>License Number:</label>
-        <input type="text" th:field="*{licenseNumber}" />
-    </div>
-    <div>
-        <label>Specialization:</label>
-        <input type="text" th:field="*{specialization}" />
-    </div>
-    <div>
-        <label>Years of Experience:</label>
-        <input type="number" th:field="*{yearsOfExperience}" />
-    </div>
+    <div><label>License Number:</label><input type="text" th:field="*{licenseNumber}" /><span class="error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></span></div>
+    <div><label>Specialization:</label><input type="text" th:field="*{specialization}" /><span class="error" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></span></div>
+    <div><label>Years of Experience:</label><input type="number" th:field="*{yearsOfExperience}" /><span class="error" th:if="${#fields.hasErrors('yearsOfExperience')}" th:errors="*{yearsOfExperience}"></span></div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/doctor}">Back to List</a></p>
 </body>
 </html>

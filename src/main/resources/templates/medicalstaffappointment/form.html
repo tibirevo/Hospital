@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>New Medical Staff Appointment</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Add Staff Assignment')}"></head>
 <body>
-<h1>Create Medical Staff Appointment</h1>
-
+<div th:replace="~{fragments/layout :: nav}"></div>
+<h1>Add Medical Staff Assignment</h1>
 <form th:action="@{/medicalstaffappointment}" th:object="${medicalStaffAppointment}" method="post">
+    <div th:if="${#fields.hasGlobalErrors()}" class="error-box">
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+    </div>
+    <div><label>ID:</label><input type="text" th:field="*{id}" /><span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></span></div>
     <div>
-        <label>ID:</label>
-        <input type="text" th:field="*{id}" />
+        <label>Appointment:</label>
+        <select th:field="*{appointmentId}">
+            <option value="">-- Select Appointment --</option>
+            <option th:each="a : ${appointments}" th:value="${a.id}" th:text="${a.id} + ' (' + ${a.admissionDate} + ')'"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('appointmentId')}" th:errors="*{appointmentId}"></span>
     </div>
     <div>
-        <label>Appointment ID:</label>
-        <input type="text" th:field="*{appointmentId}" />
-    </div>
-    <div>
-        <label>Medical Staff ID:</label>
-        <input type="text" th:field="*{medicalStaffId}" />
+        <label>Medical Staff:</label>
+        <select th:field="*{medicalStaffId}">
+            <option value="">-- Select Doctor or Nurse --</option>
+            <option th:each="s : ${staffList}" th:value="${s.id}" th:text="${s.id} + ' - ' + ${s.name}"></option>
+        </select>
+        <span class="error" th:if="${#fields.hasErrors('medicalStaffId')}" th:errors="*{medicalStaffId}"></span>
     </div>
     <button type="submit">Save</button>
 </form>
-
 <p><a th:href="@{/medicalstaffappointment}">Back to List</a></p>
 </body>
 </html>
