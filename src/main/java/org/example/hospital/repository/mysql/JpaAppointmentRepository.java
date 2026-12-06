@@ -4,5 +4,5 @@ import org.example.hospital.model.Appointment;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-@Profile("mysql")
+@Profile("sqlserver")
 public interface JpaAppointmentRepository extends JpaRepository<Appointment, String> {}
