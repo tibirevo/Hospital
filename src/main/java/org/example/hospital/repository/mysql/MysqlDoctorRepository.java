@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Profile("sqlserver")
+@Profile("mysql")
 public class MysqlDoctorRepository extends MysqlRepository<Doctor> implements DoctorRepository {
     public MysqlDoctorRepository(JpaDoctorRepository jpaRepository) { super(jpaRepository); }
 }

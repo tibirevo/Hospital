@@ -1,0 +1,444 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0 24px 56px 24px;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* --- Navbar --- */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 -24px 32px -24px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.nav-brand {
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-brand span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #0ea5e9;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+nav .nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 7px 12px;
+    border-radius: 8px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+nav .nav-links a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+nav .nav-links a.active {
+    background-color: #0284c7;
+    color: #ffffff;
+}
+
+/* --- Container centralizat pentru tot continutul --- */
+body > :not(nav) {
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- Titluri si linkuri --- */
+h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+a {
+    color: #0284c7;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    color: #0369a1;
+    text-decoration: underline;
+}
+
+/* --- Buton "Add New ..." --- */
+a[href$="/new"] {
+    display: inline-block;
+    background-color: #0284c7;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    transition: background-color 0.18s ease, transform 0.12s ease;
+    margin-bottom: 6px;
+}
+
+a[href$="/new"]:hover {
+    background-color: #0369a1;
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+/* --- Tabele --- */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 14px 0 28px 0;
+    background-color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 6px 18px rgba(15, 23, 42, 0.04);
+    border: 1px solid #e2e8f0;
+}
+
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* --- Coloana Actions --- */
+td:last-child {
+    white-space: nowrap;
+    color: #cbd5e1;
+}
+
+td:last-child a {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    transition: background-color 0.15s ease;
+}
+
+td:last-child a:hover {
+    background-color: #bae6fd;
+    text-decoration: none;
+}
+
+td:last-child a[href$="/edit"] {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+td:last-child a[href$="/edit"]:hover {
+    background-color: #fde68a;
+}
+
+/* --- Buton Delete din tabele --- */
+form[action$="/delete"] {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: none;
+}
+
+form[action$="/delete"] button {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+form[action$="/delete"] button:hover {
+    background-color: #fecaca;
+}
+
+/* --- Formulare Create / Edit --- */
+form:not([action$="/delete"]) {
+    background-color: #ffffff;
+    padding: 28px 32px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 6px 18px rgba(15, 23, 42, 0.04);
+    margin-bottom: 20px;
+}
+
+form:not([action$="/delete"]) > div:not(.error-box) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+form:not([action$="/delete"]) label {
+    width: 185px;
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.93rem;
+}
+
+form:not([action$="/delete"]) input,
+form:not([action$="/delete"]) select {
+    width: 340px;
+    max-width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+form:not([action$="/delete"]) input:focus,
+form:not([action$="/delete"]) select:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+form:not([action$="/delete"]) input[readonly] {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+form:not([action$="/delete"]) button[type="submit"] {
+    margin-top: 8px;
+    margin-left: 201px;
+    background-color: #0284c7;
+    color: #ffffff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    transition: background-color 0.18s ease;
+}
+
+form:not([action$="/delete"]) button[type="submit"]:hover {
+    background-color: #0369a1;
+}
+
+/* --- Erori de validare si business --- */
+.error {
+    color: #dc2626;
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.error-box {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.error-box p {
+    margin: 4px 0;
+    font-weight: 500;
+}
+
+/* --- Liste pe paginile Details --- */
+body > ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+body > ul li {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+body > ul li:hover {
+    border-color: #7dd3fc;
+    transform: translateY(-1px);
+}
+
+/* --- Dashboard (home.html) --- */
+.hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #ffffff;
+    padding: 32px 36px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.hero-card h1 {
+    color: #ffffff;
+    margin: 0 0 6px 0;
+    font-size: 1.9rem;
+}
+
+.hero-card p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(14, 165, 233, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e0f2fe;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.profile-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.dashboard-card {
+    display: block;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    text-decoration: none;
+    color: #1e293b;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+    border-color: #38bdf8;
+    text-decoration: none;
+}
+
+.dashboard-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.12rem;
+    color: #0f172a;
+}
+
+.dashboard-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #64748b;
+    font-weight: 400;
+}
+
+@media (max-width: 700px) {
+    form:not([action$="/delete"]) button[type="submit"] {
+        margin-left: 0;
+    }
+}
