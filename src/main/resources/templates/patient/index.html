@@ -4,10 +4,65 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Patients</h1>
-<p><a th:href="@{/patient/new}">Add New Patient</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/patient/new}">+ Add New Patient</a></p>
+
+<form class="filter-form" th:action="@{/patient}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Name</label>
+        <input type="text" name="name" th:value="${name}" placeholder="Search patient..."/>
+    </div>
+    <div class="filter-group">
+        <label>Diagnosis</label>
+        <input type="text" name="diagnosis" th:value="${diagnosis}" placeholder="Search diagnosis..."/>
+    </div>
+    <div class="filter-group">
+        <label>Birth Date From</label>
+        <input type="date" name="birthDateFrom" th:value="${birthDateFrom}"/>
+    </div>
+    <div class="filter-group">
+        <label>Birth Date To</label>
+        <input type="date" name="birthDateTo" th:value="${birthDateTo}"/>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/patient}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(patients)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Birth Date</th><th>Diagnosis</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/patient(name=${name}, diagnosis=${diagnosis}, birthDateFrom=${birthDateFrom}, birthDateTo=${birthDateTo}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'name'} ? 'active-sort'"
+               th:href="@{/patient(name=${name}, diagnosis=${diagnosis}, birthDateFrom=${birthDateFrom}, birthDateTo=${birthDateTo}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Name <span class="sort-indicator" th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'birthDate'} ? 'active-sort'"
+               th:href="@{/patient(name=${name}, diagnosis=${diagnosis}, birthDateFrom=${birthDateFrom}, birthDateTo=${birthDateTo}, sortBy='birthDate', sortDir=${sortBy == 'birthDate' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Birth Date <span class="sort-indicator" th:if="${sortBy == 'birthDate'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'diagnosis'} ? 'active-sort'"
+               th:href="@{/patient(name=${name}, diagnosis=${diagnosis}, birthDateFrom=${birthDateFrom}, birthDateTo=${birthDateTo}, sortBy='diagnosis', sortDir=${sortBy == 'diagnosis' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Diagnosis <span class="sort-indicator" th:if="${sortBy == 'diagnosis'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(patients)}">
+        <td colspan="5" class="empty-state">Nu au fost gasiti pacienti pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${patients}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
@@ -16,7 +71,7 @@
         <td>
             <a th:href="@{'/patient/' + ${item.id}}">Details</a> |
             <a th:href="@{'/patient/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/patient/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/patient/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

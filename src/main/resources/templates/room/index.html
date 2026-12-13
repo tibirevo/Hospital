@@ -4,20 +4,86 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Rooms</h1>
-<p><a th:href="@{/room/new}">Add New Room</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/room/new}">+ Add New Room</a></p>
+
+<form class="filter-form" th:action="@{/room}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Number</label>
+        <input type="text" name="number" th:value="${number}" placeholder="e.g. 101"/>
+    </div>
+    <div class="filter-group">
+        <label>Department</label>
+        <select name="departmentId">
+            <option value="">All Departments</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"
+                    th:selected="${d.id == departmentId}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Status</label>
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${st == status}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Min Capacity</label>
+        <input type="number" name="minCapacity" min="1" th:value="${minCapacity}" placeholder="Min beds..."/>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/room}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(rooms)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Number</th><th>Capacity</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/room(number=${number}, departmentId=${departmentId}, status=${status}, minCapacity=${minCapacity}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'number'} ? 'active-sort'"
+               th:href="@{/room(number=${number}, departmentId=${departmentId}, status=${status}, minCapacity=${minCapacity}, sortBy='number', sortDir=${sortBy == 'number' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Number <span class="sort-indicator" th:if="${sortBy == 'number'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'capacity'} ? 'active-sort'"
+               th:href="@{/room(number=${number}, departmentId=${departmentId}, status=${status}, minCapacity=${minCapacity}, sortBy='capacity', sortDir=${sortBy == 'capacity' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Capacity <span class="sort-indicator" th:if="${sortBy == 'capacity'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'departmentId'} ? 'active-sort'"
+               th:href="@{/room(number=${number}, departmentId=${departmentId}, status=${status}, minCapacity=${minCapacity}, sortBy='departmentId', sortDir=${sortBy == 'departmentId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Department <span class="sort-indicator" th:if="${sortBy == 'departmentId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'status'} ? 'active-sort'"
+               th:href="@{/room(number=${number}, departmentId=${departmentId}, status=${status}, minCapacity=${minCapacity}, sortBy='status', sortDir=${sortBy == 'status' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Status <span class="sort-indicator" th:if="${sortBy == 'status'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(rooms)}">
+        <td colspan="6" class="empty-state">Nu au fost gasite camere pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${rooms}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.number}"></td>
         <td th:text="${item.capacity}"></td>
         <td><a th:href="@{'/department/' + ${item.departmentId}}" th:text="${item.departmentId}"></a></td>
-        <td th:text="${item.status}"></td>
+        <td><span class="badge-status" th:classappend="'badge-' + ${item.status}" th:text="${item.status}"></span></td>
         <td>
             <a th:href="@{'/room/' + ${item.id}}">Details</a> |
             <a th:href="@{'/room/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/room/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/room/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

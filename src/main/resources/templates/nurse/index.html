@@ -4,10 +4,69 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Nurses</h1>
-<p><a th:href="@{/nurse/new}">Add New Nurse</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/nurse/new}">+ Add New Nurse</a></p>
+
+<form class="filter-form" th:action="@{/nurse}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Name</label>
+        <input type="text" name="name" th:value="${name}" placeholder="Search nurse..."/>
+    </div>
+    <div class="filter-group">
+        <label>Department</label>
+        <select name="departmentId">
+            <option value="">All Departments</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"
+                    th:selected="${d.id == departmentId}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Qualification</label>
+        <select name="qualificationLevel">
+            <option value="">All Levels</option>
+            <option th:each="lvl : ${levels}" th:value="${lvl}" th:text="${lvl}"
+                    th:selected="${lvl == qualificationLevel}"></option>
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/nurse}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(nurses)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Qualification</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/nurse(name=${name}, departmentId=${departmentId}, qualificationLevel=${qualificationLevel}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'name'} ? 'active-sort'"
+               th:href="@{/nurse(name=${name}, departmentId=${departmentId}, qualificationLevel=${qualificationLevel}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Name <span class="sort-indicator" th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'departmentId'} ? 'active-sort'"
+               th:href="@{/nurse(name=${name}, departmentId=${departmentId}, qualificationLevel=${qualificationLevel}, sortBy='departmentId', sortDir=${sortBy == 'departmentId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Department <span class="sort-indicator" th:if="${sortBy == 'departmentId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'qualificationLevel'} ? 'active-sort'"
+               th:href="@{/nurse(name=${name}, departmentId=${departmentId}, qualificationLevel=${qualificationLevel}, sortBy='qualificationLevel', sortDir=${sortBy == 'qualificationLevel' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Qualification <span class="sort-indicator" th:if="${sortBy == 'qualificationLevel'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(nurses)}">
+        <td colspan="5" class="empty-state">Nu au fost gasite asistente pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${nurses}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
@@ -16,7 +75,7 @@
         <td>
             <a th:href="@{'/nurse/' + ${item.id}}">Details</a> |
             <a th:href="@{'/nurse/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/nurse/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/nurse/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

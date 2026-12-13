@@ -4,10 +4,69 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Medical Staff Appointments</h1>
-<p><a th:href="@{/medicalstaffappointment/new}">Add New Assignment</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/medicalstaffappointment/new}">+ Add New Assignment</a></p>
+
+<form class="filter-form" th:action="@{/medicalstaffappointment}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Appointment</label>
+        <select name="appointmentId">
+            <option value="">All Appointments</option>
+            <option th:each="a : ${appointments}" th:value="${a.id}" th:text="${a.id} + ' (' + ${a.admissionDate} + ')'"
+                    th:selected="${a.id == appointmentId}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Medical Staff</label>
+        <select name="medicalStaffId">
+            <option value="">All Staff</option>
+            <option th:each="s : ${staffList}" th:value="${s.id}" th:text="${s.id} + ' - ' + ${s.name}"
+                    th:selected="${s.id == medicalStaffId}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Staff Type</label>
+        <select name="staffType">
+            <option value="" th:selected="${staffType == null or staffType == ''}">All Types</option>
+            <option value="DOCTOR" th:selected="${staffType == 'DOCTOR'}">Doctors only</option>
+            <option value="NURSE" th:selected="${staffType == 'NURSE'}">Nurses only</option>
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/medicalstaffappointment}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(medicalStaffAppointments)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Appointment ID</th><th>Medical Staff ID</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/medicalstaffappointment(appointmentId=${appointmentId}, medicalStaffId=${medicalStaffId}, staffType=${staffType}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'appointmentId'} ? 'active-sort'"
+               th:href="@{/medicalstaffappointment(appointmentId=${appointmentId}, medicalStaffId=${medicalStaffId}, staffType=${staffType}, sortBy='appointmentId', sortDir=${sortBy == 'appointmentId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Appointment ID <span class="sort-indicator" th:if="${sortBy == 'appointmentId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'medicalStaffId'} ? 'active-sort'"
+               th:href="@{/medicalstaffappointment(appointmentId=${appointmentId}, medicalStaffId=${medicalStaffId}, staffType=${staffType}, sortBy='medicalStaffId', sortDir=${sortBy == 'medicalStaffId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Medical Staff ID <span class="sort-indicator" th:if="${sortBy == 'medicalStaffId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(medicalStaffAppointments)}">
+        <td colspan="4" class="empty-state">Nu au fost gasite asignari pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${medicalStaffAppointments}">
         <td th:text="${item.id}"></td>
         <td><a th:href="@{'/appointment/' + ${item.appointmentId}}" th:text="${item.appointmentId}"></a></td>
@@ -15,7 +74,7 @@
         <td>
             <a th:href="@{'/medicalstaffappointment/' + ${item.id}}">Details</a> |
             <a th:href="@{'/medicalstaffappointment/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/medicalstaffappointment/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/medicalstaffappointment/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

@@ -4,10 +4,74 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Doctors</h1>
-<p><a th:href="@{/doctor/new}">Add New Doctor</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/doctor/new}">+ Add New Doctor</a></p>
+
+<form class="filter-form" th:action="@{/doctor}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Name</label>
+        <input type="text" name="name" th:value="${name}" placeholder="Search doctor..."/>
+    </div>
+    <div class="filter-group">
+        <label>Specialization</label>
+        <input type="text" name="specialization" th:value="${specialization}" placeholder="e.g. Cardiology"/>
+    </div>
+    <div class="filter-group">
+        <label>Department</label>
+        <select name="departmentId">
+            <option value="">All Departments</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.id} + ' - ' + ${d.name}"
+                    th:selected="${d.id == departmentId}"></option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Min Experience (yrs)</label>
+        <input type="number" name="minExperience" min="0" th:value="${minExperience}" placeholder="Min years..."/>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/doctor}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(doctors)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>License</th><th>Specialization</th><th>Experience</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/doctor(name=${name}, specialization=${specialization}, departmentId=${departmentId}, minExperience=${minExperience}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'name'} ? 'active-sort'"
+               th:href="@{/doctor(name=${name}, specialization=${specialization}, departmentId=${departmentId}, minExperience=${minExperience}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Name <span class="sort-indicator" th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'departmentId'} ? 'active-sort'"
+               th:href="@{/doctor(name=${name}, specialization=${specialization}, departmentId=${departmentId}, minExperience=${minExperience}, sortBy='departmentId', sortDir=${sortBy == 'departmentId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Department <span class="sort-indicator" th:if="${sortBy == 'departmentId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>License</th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'specialization'} ? 'active-sort'"
+               th:href="@{/doctor(name=${name}, specialization=${specialization}, departmentId=${departmentId}, minExperience=${minExperience}, sortBy='specialization', sortDir=${sortBy == 'specialization' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Specialization <span class="sort-indicator" th:if="${sortBy == 'specialization'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'yearsOfExperience'} ? 'active-sort'"
+               th:href="@{/doctor(name=${name}, specialization=${specialization}, departmentId=${departmentId}, minExperience=${minExperience}, sortBy='yearsOfExperience', sortDir=${sortBy == 'yearsOfExperience' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Experience <span class="sort-indicator" th:if="${sortBy == 'yearsOfExperience'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(doctors)}">
+        <td colspan="7" class="empty-state">Nu au fost gasiti doctori pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${doctors}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
@@ -18,7 +82,7 @@
         <td>
             <a th:href="@{'/doctor/' + ${item.id}}">Details</a> |
             <a th:href="@{'/doctor/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/doctor/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/doctor/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>

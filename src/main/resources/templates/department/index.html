@@ -4,10 +4,57 @@
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
 <h1>Departments</h1>
-<p><a th:href="@{/department/new}">Add New Department</a></p>
+
+<div th:if="${successMessage}" class="success-box" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" class="error-box" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/department/new}">+ Add New Department</a></p>
+
+<form class="filter-form" th:action="@{/department}" method="get">
+    <input type="hidden" name="sortBy" th:value="${sortBy}"/>
+    <input type="hidden" name="sortDir" th:value="${sortDir}"/>
+    <div class="filter-group">
+        <label>Name</label>
+        <input type="text" name="name" th:value="${name}" placeholder="Search department..."/>
+    </div>
+    <div class="filter-group">
+        <label>Hospital</label>
+        <select name="hospitalId">
+            <option value="">All Hospitals</option>
+            <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.id} + ' - ' + ${h.name}"
+                    th:selected="${h.id == hospitalId}"></option>
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a class="btn-reset" th:href="@{/department}">Reset</a>
+    </div>
+</form>
+
+<p class="results-meta">Total afisate: <strong th:text="${#lists.size(departments)}"></strong></p>
+
 <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Hospital ID</th><th>Actions</th></tr></thead>
+    <thead>
+    <tr>
+        <th><a class="sort-link" th:classappend="${sortBy == 'id'} ? 'active-sort'"
+               th:href="@{/department(name=${name}, hospitalId=${hospitalId}, sortBy='id', sortDir=${sortBy == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            ID <span class="sort-indicator" th:if="${sortBy == 'id'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'name'} ? 'active-sort'"
+               th:href="@{/department(name=${name}, hospitalId=${hospitalId}, sortBy='name', sortDir=${sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Name <span class="sort-indicator" th:if="${sortBy == 'name'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th><a class="sort-link" th:classappend="${sortBy == 'hospitalId'} ? 'active-sort'"
+               th:href="@{/department(name=${name}, hospitalId=${hospitalId}, sortBy='hospitalId', sortDir=${sortBy == 'hospitalId' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+            Hospital ID <span class="sort-indicator" th:if="${sortBy == 'hospitalId'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+        </a></th>
+        <th>Actions</th>
+    </tr>
+    </thead>
     <tbody>
+    <tr th:if="${#lists.isEmpty(departments)}">
+        <td colspan="4" class="empty-state">Nu au fost gasite departamente pentru filtrele selectate.</td>
+    </tr>
     <tr th:each="item : ${departments}">
         <td th:text="${item.id}"></td>
         <td th:text="${item.name}"></td>
@@ -15,7 +62,7 @@
         <td>
             <a th:href="@{'/department/' + ${item.id}}">Details</a> |
             <a th:href="@{'/department/' + ${item.id} + '/edit'}">Edit</a> |
-            <form th:action="@{'/department/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
+            <form th:action="@{'/department/' + ${item.id} + '/delete'}" method="post">
                 <button type="submit">Delete</button>
             </form>
         </td>
