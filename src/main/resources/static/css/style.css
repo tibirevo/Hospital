@@ -453,7 +453,7 @@ body > ul li:hover {
     border-radius: 12px;
     border: 1px solid #e2e8f0;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-    margin: 14px 0 18px 0 !important;
+    margin: 14px 0 18px auto !important;
 }
 
 .filter-form .filter-group {
@@ -542,7 +542,7 @@ thead th a.sort-link.active-sort {
 .results-meta {
     font-size: 0.88rem;
     color: #64748b;
-    margin: 4px 0 8px 0;
+    margin: 4px 0 8px auto;
 }
 
 td.empty-state {
