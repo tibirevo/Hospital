@@ -442,3 +442,124 @@ body > ul li:hover {
         margin-left: 0;
     }
 }
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    background-color: #ffffff;
+    padding: 18px 20px !important;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    margin: 14px 0 18px 0 !important;
+}
+
+.filter-form .filter-group {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    margin-bottom: 0 !important;
+}
+
+.filter-form .filter-group label {
+    width: auto !important;
+    font-size: 0.8rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+}
+
+.filter-form .filter-group input,
+.filter-form .filter-group select {
+    width: 190px !important;
+    padding: 7px 10px !important;
+    font-size: 0.9rem !important;
+}
+
+.filter-actions {
+    display: flex !important;
+    gap: 8px !important;
+    margin-bottom: 0 !important;
+}
+
+.filter-form button[type="submit"] {
+    margin: 0 !important;
+    padding: 8px 18px !important;
+    font-size: 0.9rem !important;
+}
+
+.btn-reset {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background-color: #e2e8f0;
+    color: #334155 !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none !important;
+}
+
+.btn-reset:hover {
+    background-color: #cbd5e1;
+}
+
+thead th a.sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+thead th a.sort-link:hover {
+    color: #0284c7;
+    text-decoration: none;
+}
+
+thead th a.sort-link.active-sort {
+    color: #0284c7;
+}
+
+.sort-indicator {
+    font-size: 0.72rem;
+}
+
+.success-box {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid #10b981;
+    color: #065f46;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.results-meta {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin: 4px 0 8px 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 28px !important;
+    color: #64748b;
+    font-style: italic;
+}
+
+.badge-status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.badge-AVAILABLE, .badge-COMPLETED { background: #dcfce7; color: #166534; }
+.badge-OCCUPIED, .badge-CANCELLED { background: #fee2e2; color: #991b1b; }
+.badge-SCHEDULED { background: #e0f2fe; color: #075985; }

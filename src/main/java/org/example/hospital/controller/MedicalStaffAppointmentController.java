@@ -1,4 +1,5 @@
 package org.example.hospital.controller;
+
 import jakarta.validation.Valid;
 import org.example.hospital.model.Doctor;
 import org.example.hospital.model.MedicalStaff;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,110 +21,138 @@ import java.util.List;
 @Controller
 @RequestMapping("/medicalstaffappointment")
 public class MedicalStaffAppointmentController {
-    private final MedicalStaffAppointmentService service;
+
+    private final MedicalStaffAppointmentService msaService;
     private final AppointmentService appointmentService;
     private final DoctorService doctorService;
     private final NurseService nurseService;
 
-    public MedicalStaffAppointmentController(MedicalStaffAppointmentService service,
+    public MedicalStaffAppointmentController(MedicalStaffAppointmentService msaService,
                                              AppointmentService appointmentService,
                                              DoctorService doctorService,
                                              NurseService nurseService) {
-        this.service = service;
+        this.msaService = msaService;
         this.appointmentService = appointmentService;
         this.doctorService = doctorService;
         this.nurseService = nurseService;
     }
 
-    private void loadFormLists(Model model) {
-        model.addAttribute("appointments", appointmentService.findAll());
-        List<MedicalStaff> staffList = new ArrayList<>();
-        staffList.addAll(doctorService.findAll());
-        staffList.addAll(nurseService.findAll());
-        model.addAttribute("staffList", staffList);
-    }
-
     @GetMapping
-    public String listAll(Model model) {
-        model.addAttribute("medicalStaffAppointments", service.findAll());
+    public String list(@RequestParam(required = false) String appointmentId,
+                       @RequestParam(required = false) String medicalStaffId,
+                       @RequestParam(required = false) String staffType,
+                       @RequestParam(defaultValue = "id") String sortBy,
+                       @RequestParam(defaultValue = "asc") String sortDir,
+                       Model model) {
+        model.addAttribute("medicalStaffAppointments",
+                msaService.findFilteredAndSorted(appointmentId, medicalStaffId, staffType, sortBy, sortDir));
+        model.addAttribute("appointments", appointmentService.findAll());
+        model.addAttribute("staffList", getAllStaff());
+        model.addAttribute("appointmentId", appointmentId);
+        model.addAttribute("medicalStaffId", medicalStaffId);
+        model.addAttribute("staffType", staffType);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
         return "medicalstaffappointment/index";
     }
 
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         model.addAttribute("medicalStaffAppointment", new MedicalStaffAppointment());
-        loadFormLists(model);
+        populateFormLists(model);
         return "medicalstaffappointment/form";
     }
 
     @PostMapping
     public String create(@Valid @ModelAttribute("medicalStaffAppointment") MedicalStaffAppointment msa,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            loadFormLists(model);
+            populateFormLists(model);
             return "medicalstaffappointment/form";
         }
         try {
-            service.save(msa);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
-            loadFormLists(model);
+            msaService.save(msa);
+            redirectAttributes.addFlashAttribute("successMessage", "Asignarea " + msa.getId() + " a fost adaugata.");
+            return "redirect:/medicalstaffappointment";
+        } catch (IllegalArgumentException ex) {
+            bindingResult.reject("businessError", ex.getMessage());
+            populateFormLists(model);
             return "medicalstaffappointment/form";
         }
-        return "redirect:/medicalstaffappointment";
     }
 
     @GetMapping("/{id}")
-    public String showDetails(@PathVariable("id") String id, Model model) {
-        MedicalStaffAppointment msa = service.findById(id);
-        if (msa == null) return "redirect:/medicalstaffappointment";
+    public String details(@PathVariable String id, Model model, RedirectAttributes redirectAttributes) {
+        MedicalStaffAppointment msa = msaService.findById(id);
+        if (msa == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Asignarea " + id + " nu a fost gasita.");
+            return "redirect:/medicalstaffappointment";
+        }
+        Doctor doctor = doctorService.findById(msa.getMedicalStaffId());
+        Nurse nurse = nurseService.findById(msa.getMedicalStaffId());
         model.addAttribute("medicalStaffAppointment", msa);
         model.addAttribute("appointment", appointmentService.findById(msa.getAppointmentId()));
-
-        Doctor d = doctorService.findById(msa.getMedicalStaffId());
-        Nurse n = nurseService.findById(msa.getMedicalStaffId());
-        model.addAttribute("staffMember", d != null ? d : n);
-        model.addAttribute("staffType", d != null ? "Doctor" : (n != null ? "Nurse" : "Unknown"));
+        if (doctor != null) {
+            model.addAttribute("staffType", "Doctor");
+            model.addAttribute("staffMember", doctor);
+        } else if (nurse != null) {
+            model.addAttribute("staffType", "Nurse");
+            model.addAttribute("staffMember", nurse);
+        } else {
+            model.addAttribute("staffType", "Unknown");
+            model.addAttribute("staffMember", null);
+        }
         return "medicalstaffappointment/details";
     }
 
     @GetMapping("/{id}/edit")
-    public String showEditForm(@PathVariable("id") String id, Model model) {
-        MedicalStaffAppointment msa = service.findById(id);
-        if (msa == null) return "redirect:/medicalstaffappointment";
+    public String showEditForm(@PathVariable String id, Model model, RedirectAttributes redirectAttributes) {
+        MedicalStaffAppointment msa = msaService.findById(id);
+        if (msa == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Asignarea " + id + " nu a fost gasita.");
+            return "redirect:/medicalstaffappointment";
+        }
         model.addAttribute("medicalStaffAppointment", msa);
-        loadFormLists(model);
+        populateFormLists(model);
         return "medicalstaffappointment/edit";
     }
 
     @PostMapping("/{id}/edit")
-    public String update(@PathVariable("id") String id,
-                         @Valid @ModelAttribute("medicalStaffAppointment") MedicalStaffAppointment newMsa,
-                         BindingResult bindingResult, Model model) {
-        newMsa.setId(id);
+    public String update(@PathVariable String id,
+                         @Valid @ModelAttribute("medicalStaffAppointment") MedicalStaffAppointment msa,
+                         BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+        msa.setId(id);
         if (bindingResult.hasErrors()) {
-            loadFormLists(model);
+            populateFormLists(model);
             return "medicalstaffappointment/edit";
         }
         try {
-            MedicalStaffAppointment oldMsa = service.findById(id);
-            if (oldMsa == null) {
-                bindingResult.reject("businessError", "Asignarea nu a fost gasita.");
-                loadFormLists(model);
-                return "medicalstaffappointment/edit";
-            }
-            service.update(oldMsa, newMsa);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("businessError", e.getMessage());
-            loadFormLists(model);
+            msaService.update(msa);
+            redirectAttributes.addFlashAttribute("successMessage", "Asignarea " + id + " a fost actualizata.");
+            return "redirect:/medicalstaffappointment";
+        } catch (IllegalArgumentException ex) {
+            bindingResult.reject("businessError", ex.getMessage());
+            populateFormLists(model);
             return "medicalstaffappointment/edit";
         }
-        return "redirect:/medicalstaffappointment";
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable("id") String id) {
-        service.deleteById(id);
+    public String delete(@PathVariable String id, RedirectAttributes redirectAttributes) {
+        msaService.deleteById(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Asignarea " + id + " a fost stearsa.");
         return "redirect:/medicalstaffappointment";
+    }
+
+    private void populateFormLists(Model model) {
+        model.addAttribute("appointments", appointmentService.findAll());
+        model.addAttribute("staffList", getAllStaff());
+    }
+
+    private List<MedicalStaff> getAllStaff() {
+        List<MedicalStaff> list = new ArrayList<>();
+        list.addAll(doctorService.findAll());
+        list.addAll(nurseService.findAll());
+        return list;
     }
 }
