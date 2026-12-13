@@ -1,72 +1,113 @@
 package org.example.hospital.service;
 
-import org.example.hospital.model.MedicalStaffAppointment;
 import org.example.hospital.model.Nurse;
 import org.example.hospital.repository.DepartmentRepository;
 import org.example.hospital.repository.DoctorRepository;
 import org.example.hospital.repository.NurseRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class NurseService {
-    private final NurseRepository repository;
+
+    private final NurseRepository nurseRepository;
     private final DepartmentRepository departmentRepository;
     private final DoctorRepository doctorRepository;
-    private final MedicalStaffAppointmentService msaService;
+    private final MedicalStaffAppointmentService medicalStaffAppointmentService;
 
-    public NurseService(NurseRepository repository,
+    public NurseService(NurseRepository nurseRepository,
                         DepartmentRepository departmentRepository,
                         DoctorRepository doctorRepository,
-                        MedicalStaffAppointmentService msaService) {
-        this.repository = repository;
+                        MedicalStaffAppointmentService medicalStaffAppointmentService) {
+        this.nurseRepository = nurseRepository;
         this.departmentRepository = departmentRepository;
         this.doctorRepository = doctorRepository;
-        this.msaService = msaService;
+        this.medicalStaffAppointmentService = medicalStaffAppointmentService;
     }
 
-    public List<Nurse> findAll() { return repository.findAll(); }
-    public Nurse findById(String id) { return repository.findById(id); }
+    public List<Nurse> findAll() {
+        return nurseRepository.findAll();
+    }
+
+    public Nurse findById(String id) {
+        if (id == null) return null;
+        return nurseRepository.findById(id);
+    }
 
     public List<Nurse> findByDepartmentId(String departmentId) {
-        List<Nurse> result = new ArrayList<>();
-        for (Nurse n : repository.findAll()) {
-            if (departmentId.equals(n.getDepartmentId())) result.add(n);
+        return nurseRepository.findAll().stream()
+                .filter(n -> departmentId != null && departmentId.equals(n.getDepartmentId()))
+                .toList();
+    }
+
+    public List<Nurse> findFilteredAndSorted(String name, String departmentId, Nurse.QualificationLevel qualificationLevel,
+                                             String sortBy, String sortDir) {
+        Comparator<Nurse> comparator = switch (sortBy == null ? "id" : sortBy) {
+            case "name" -> Comparator.comparing(Nurse::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "qualificationLevel" -> Comparator.comparing(n -> n.getQualificationLevel() == null ? "" : n.getQualificationLevel().name());
+            default -> Comparator.comparing(Nurse::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        };
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            comparator = comparator.reversed();
         }
-        return result;
+
+        return nurseRepository.findAll().stream()
+                .filter(n -> isBlank(name) || containsIgnoreCase(n.getName(), name))
+                .filter(n -> isBlank(departmentId) || departmentId.equals(n.getDepartmentId()))
+                .filter(n -> qualificationLevel == null || qualificationLevel == n.getQualificationLevel())
+                .sorted(comparator)
+                .toList();
     }
 
-    private void validateBusinessRules(Nurse nurse, boolean isCreate) {
-        if (departmentRepository.findById(nurse.getDepartmentId()) == null) {
-            throw new IllegalArgumentException("Departamentul cu ID-ul '" + nurse.getDepartmentId() + "' nu exista.");
+    public Nurse save(Nurse nurse) {
+        normalize(nurse);
+        if (nurseRepository.findById(nurse.getId()) != null) {
+            throw new IllegalArgumentException("Exista deja o asistenta cu ID-ul: " + nurse.getId());
         }
-        if (isCreate && doctorRepository.findById(nurse.getId()) != null) {
-            throw new IllegalArgumentException("ID-ul '" + nurse.getId() + "' este deja folosit de un doctor.");
+        validateBusinessRules(nurse);
+        nurseRepository.save(nurse);
+        return nurse;
+    }
+
+    public Nurse update(Nurse nurse) {
+        normalize(nurse);
+        Nurse existing = nurseRepository.findById(nurse.getId());
+        if (existing == null) {
+            throw new IllegalArgumentException("Asistenta cu ID-ul " + nurse.getId() + " nu exista.");
         }
-    }
-
-    public void save(Nurse nurse) {
-        validateBusinessRules(nurse, true);
-        repository.save(nurse);
-    }
-
-    public void update(Nurse oldNurse, Nurse newNurse) {
-        validateBusinessRules(newNurse, false);
-        repository.update(oldNurse, newNurse);
-    }
-
-    public void delete(Nurse nurse) {
-        if (nurse != null) deleteById(nurse.getId());
+        validateBusinessRules(nurse);
+        nurseRepository.update(existing, nurse);
+        return nurse;
     }
 
     public void deleteById(String id) {
-        Nurse nurse = repository.findById(id);
-        if (nurse == null) return;
-        for (MedicalStaffAppointment msa : msaService.findByMedicalStaffId(id)) {
-            msaService.deleteById(msa.getId());
+        Nurse existing = findById(id);
+        if (existing == null) return;
+
+        medicalStaffAppointmentService.deleteByMedicalStaffId(id);
+        nurseRepository.delete(existing);
+    }
+
+    private void validateBusinessRules(Nurse nurse) {
+        if (doctorRepository.findById(nurse.getId()) != null) {
+            throw new IllegalArgumentException("ID-ul '" + nurse.getId() + "' este deja folosit de un doctor (tabela comuna MedicalStaff).");
         }
-        repository.delete(nurse);
+        if (departmentRepository.findById(nurse.getDepartmentId()) == null) {
+            throw new IllegalArgumentException("Departamentul selectat (" + nurse.getDepartmentId() + ") nu exista.");
+        }
+    }
+
+    private void normalize(Nurse n) {
+        if (n.getId() != null) n.setId(n.getId().trim());
+        if (n.getName() != null) n.setName(n.getName().trim());
+        if (n.getDepartmentId() != null) n.setDepartmentId(n.getDepartmentId().trim());
+    }
+
+    private boolean isBlank(String s) { return s == null || s.trim().isEmpty(); }
+    private boolean containsIgnoreCase(String value, String query) {
+        return value != null && value.toLowerCase().contains(query.trim().toLowerCase());
     }
 }

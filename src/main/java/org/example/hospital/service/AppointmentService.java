@@ -1,126 +1,203 @@
 package org.example.hospital.service;
+
 import org.example.hospital.model.Appointment;
-import org.example.hospital.model.MedicalStaffAppointment;
 import org.example.hospital.model.Room;
 import org.example.hospital.repository.AppointmentRepository;
 import org.example.hospital.repository.DepartmentRepository;
 import org.example.hospital.repository.PatientRepository;
 import org.example.hospital.repository.RoomRepository;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class AppointmentService {
-    private final AppointmentRepository repository;
+
+    private final AppointmentRepository appointmentRepository;
     private final PatientRepository patientRepository;
     private final DepartmentRepository departmentRepository;
     private final RoomRepository roomRepository;
-    private final MedicalStaffAppointmentService msaService;
+    private final MedicalStaffAppointmentService medicalStaffAppointmentService;
 
-    public AppointmentService(AppointmentRepository repository,
+    public AppointmentService(AppointmentRepository appointmentRepository,
                               PatientRepository patientRepository,
                               DepartmentRepository departmentRepository,
                               RoomRepository roomRepository,
-                              MedicalStaffAppointmentService msaService) {
-
-        this.repository = repository;
+                              MedicalStaffAppointmentService medicalStaffAppointmentService) {
+        this.appointmentRepository = appointmentRepository;
         this.patientRepository = patientRepository;
         this.departmentRepository = departmentRepository;
         this.roomRepository = roomRepository;
-        this.msaService = msaService;
+        this.medicalStaffAppointmentService = medicalStaffAppointmentService;
     }
 
     public List<Appointment> findAll() {
-        return repository.findAll();
+        return appointmentRepository.findAll();
     }
 
     public Appointment findById(String id) {
-        return repository.findById(id);
+        if (id == null) return null;
+        return appointmentRepository.findById(id);
     }
 
     public List<Appointment> findByPatientId(String patientId) {
-        List<Appointment> result = new ArrayList<>();
-        for (Appointment a : repository.findAll()) {
-            if (patientId.equals(a.getPatientId())) result.add(a);
-        }
-        return result;
+        return appointmentRepository.findAll().stream()
+                .filter(a -> patientId != null && patientId.equals(a.getPatientId()))
+                .toList();
     }
 
     public List<Appointment> findByDepartmentId(String departmentId) {
-        List<Appointment> result = new ArrayList<>();
-        for (Appointment a : repository.findAll()) {
-            if (departmentId.equals(a.getDepartmentId())) result.add(a);
-        }
-        return result;
+        return appointmentRepository.findAll().stream()
+                .filter(a -> departmentId != null && departmentId.equals(a.getDepartmentId()))
+                .toList();
     }
 
     public List<Appointment> findByRoomId(String roomId) {
-        List<Appointment> result = new ArrayList<>();
-        for (Appointment a : repository.findAll()) {
-            if (roomId.equals(a.getRoomId())) result.add(a);
-        }
-        return result;
+        return appointmentRepository.findAll().stream()
+                .filter(a -> roomId != null && roomId.equals(a.getRoomId()))
+                .toList();
     }
 
-    public List<Appointment> findByMedicalStaffId(String staffId) {
-        List<Appointment> result = new ArrayList<>();
-        for (MedicalStaffAppointment msa : msaService.findByMedicalStaffId(staffId)) {
-            Appointment a = repository.findById(msa.getAppointmentId());
-            if (a != null) result.add(a);
+    public List<Appointment> findFilteredAndSorted(String patientId, String departmentId,
+                                                   Appointment.AppointmentStatus status,
+                                                   LocalDate dateFrom, LocalDate dateTo,
+                                                   String sortBy, String sortDir) {
+        Comparator<Appointment> comparator = switch (sortBy == null ? "id" : sortBy) {
+            case "patientId" -> Comparator.comparing(Appointment::getPatientId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "roomId" -> Comparator.comparing(Appointment::getRoomId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "admissionDate" -> Comparator.comparing(Appointment::getAdmissionDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "status" -> Comparator.comparing(a -> a.getStatus() == null ? "" : a.getStatus().name());
+            default -> Comparator.comparing(Appointment::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        };
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            comparator = comparator.reversed();
         }
-        return result;
+
+        return appointmentRepository.findAll().stream()
+                .filter(a -> isBlank(patientId) || patientId.equals(a.getPatientId()))
+                .filter(a -> isBlank(departmentId) || departmentId.equals(a.getDepartmentId()))
+                .filter(a -> status == null || status == a.getStatus())
+                .filter(a -> dateFrom == null || (a.getAdmissionDate() != null && !a.getAdmissionDate().toLocalDate().isBefore(dateFrom)))
+                .filter(a -> dateTo == null || (a.getAdmissionDate() != null && !a.getAdmissionDate().toLocalDate().isAfter(dateTo)))
+                .sorted(comparator)
+                .toList();
     }
 
-    private void validateBusinessRules(Appointment appointment, String ignoreId) {
-        if (patientRepository.findById(appointment.getPatientId()) == null) {
-            throw new IllegalArgumentException("Pacientul cu ID-ul '" + appointment.getPatientId() + "' nu exista.");
+    public Appointment save(Appointment appointment) {
+        normalize(appointment);
+        if (appointmentRepository.findById(appointment.getId()) != null) {
+            throw new IllegalArgumentException("Exista deja o programare cu ID-ul: " + appointment.getId());
         }
-        if (departmentRepository.findById(appointment.getDepartmentId()) == null) {
-            throw new IllegalArgumentException("Departamentul cu ID-ul '" + appointment.getDepartmentId() + "' nu exista.");
-        }
-        Room room = roomRepository.findById(appointment.getRoomId());
-        if (room == null) {
-            throw new IllegalArgumentException("Camera cu ID-ul '" + appointment.getRoomId() + "' nu exista.");
-        }
-        if (!appointment.getDepartmentId().equals(room.getDepartmentId())) {
-            throw new IllegalArgumentException("Camera '" + room.getId() + "' apartine departamentului '" + room.getDepartmentId() + "', nu lui '" + appointment.getDepartmentId() + "'.");
-        }
-        if (appointment.getStatus() == Appointment.AppointmentStatus.SCHEDULED) {
-            int scheduledCount = 0;
-            for (Appointment existing : repository.findAll()) {
-                if (ignoreId != null && ignoreId.equals(existing.getId())) continue;
-                if (room.getId().equals(existing.getRoomId())
-                        && existing.getStatus() == Appointment.AppointmentStatus.SCHEDULED) {
-                    scheduledCount++;
-                }
-            }
-            if (scheduledCount >= room.getCapacity()) {
-                throw new IllegalArgumentException("Camera '" + room.getNumber() + "' a atins capacitatea maxima de " + room.getCapacity() + " programari active.");
-            }
-        }
-    }
-
-    public void save(Appointment appointment) {
         validateBusinessRules(appointment, null);
-        repository.save(appointment);
+        appointmentRepository.save(appointment);
+        syncRoomStatus(appointment.getRoomId());
+        return appointment;
     }
 
-    public void update(Appointment oldAppointment, Appointment newAppointment) {
-        validateBusinessRules(newAppointment, oldAppointment.getId());
-        repository.update(oldAppointment, newAppointment);
-    }
-
-    public void delete(Appointment appointment) {
-        if (appointment != null) deleteById(appointment.getId());
+    public Appointment update(Appointment appointment) {
+        normalize(appointment);
+        Appointment existing = appointmentRepository.findById(appointment.getId());
+        if (existing == null) {
+            throw new IllegalArgumentException("Programarea cu ID-ul " + appointment.getId() + " nu exista.");
+        }
+        if (existing.getStatus() == Appointment.AppointmentStatus.COMPLETED
+                && appointment.getStatus() == Appointment.AppointmentStatus.CANCELLED) {
+            throw new IllegalArgumentException("O programare deja finalizata (COMPLETED) nu poate fi anulata (CANCELLED).");
+        }
+        String previousRoomId = existing.getRoomId();
+        validateBusinessRules(appointment, appointment.getId());
+        appointmentRepository.update(existing, appointment);
+        syncRoomStatus(appointment.getRoomId());
+        if (!previousRoomId.equals(appointment.getRoomId())) {
+            syncRoomStatus(previousRoomId);
+        }
+        return appointment;
     }
 
     public void deleteById(String id) {
-        Appointment appointment = repository.findById(id);
-        if (appointment == null) return;
-        for (MedicalStaffAppointment msa : msaService.findByAppointmentId(id)) {
-            msaService.deleteById(msa.getId());
-        }
-        repository.delete(appointment);
+        Appointment existing = findById(id);
+        if (existing == null) return;
+
+        medicalStaffAppointmentService.deleteByAppointmentId(id);
+        appointmentRepository.delete(existing);
+        syncRoomStatus(existing.getRoomId());
     }
+
+    private void validateBusinessRules(Appointment appointment, String excludeId) {
+        if (patientRepository.findById(appointment.getPatientId()) == null) {
+            throw new IllegalArgumentException("Pacientul selectat (" + appointment.getPatientId() + ") nu exista.");
+        }
+        if (departmentRepository.findById(appointment.getDepartmentId()) == null) {
+            throw new IllegalArgumentException("Departamentul selectat (" + appointment.getDepartmentId() + ") nu exista.");
+        }
+        Room room = roomRepository.findById(appointment.getRoomId());
+        if (room == null) {
+            throw new IllegalArgumentException("Camera selectata (" + appointment.getRoomId() + ") nu exista.");
+        }
+
+        if (!room.getDepartmentId().equals(appointment.getDepartmentId())) {
+            throw new IllegalArgumentException("Camera " + room.getId() + " apartine departamentului "
+                    + room.getDepartmentId() + ", nu departamentului " + appointment.getDepartmentId() + ".");
+        }
+
+        if (appointment.getStatus() == Appointment.AppointmentStatus.SCHEDULED) {
+            long activeInRoom = appointmentRepository.findAll().stream()
+                    .filter(a -> !a.getId().equals(excludeId))
+                    .filter(a -> a.getRoomId().equals(room.getId()))
+                    .filter(a -> a.getStatus() == Appointment.AppointmentStatus.SCHEDULED)
+                    .count();
+            if (activeInRoom >= room.getCapacity()) {
+                throw new IllegalArgumentException("Camera " + room.getNumber() + " a atins capacitatea maxima de "
+                        + room.getCapacity() + " programari active (SCHEDULED).");
+            }
+
+            boolean patientDoubleBooked = appointmentRepository.findAll().stream()
+                    .filter(a -> !a.getId().equals(excludeId))
+                    .filter(a -> a.getPatientId().equals(appointment.getPatientId()))
+                    .filter(a -> a.getStatus() == Appointment.AppointmentStatus.SCHEDULED)
+                    .anyMatch(a -> appointment.getAdmissionDate() != null
+                            && appointment.getAdmissionDate().equals(a.getAdmissionDate()));
+            if (patientDoubleBooked) {
+                throw new IllegalArgumentException("Pacientul " + appointment.getPatientId()
+                        + " are deja o programare activa (SCHEDULED) la exact aceeasi data si ora.");
+            }
+        }
+    }
+
+    private void syncRoomStatus(String roomId) {
+        Room room = roomRepository.findById(roomId);
+        if (room == null) return;
+
+        long activeCount = appointmentRepository.findAll().stream()
+                .filter(a -> roomId.equals(a.getRoomId()))
+                .filter(a -> a.getStatus() == Appointment.AppointmentStatus.SCHEDULED)
+                .count();
+
+        Room.RoomStatus expectedStatus = activeCount >= room.getCapacity()
+                ? Room.RoomStatus.OCCUPIED
+                : Room.RoomStatus.AVAILABLE;
+
+        if (room.getStatus() != expectedStatus) {
+            Room updatedRoom = new Room(
+                    room.getId(),
+                    room.getNumber(),
+                    room.getCapacity(),
+                    room.getDepartmentId(),
+                    expectedStatus
+            );
+            roomRepository.update(room, updatedRoom);
+        }
+    }
+
+    private void normalize(Appointment a) {
+        if (a.getId() != null) a.setId(a.getId().trim());
+        if (a.getPatientId() != null) a.setPatientId(a.getPatientId().trim());
+        if (a.getDepartmentId() != null) a.setDepartmentId(a.getDepartmentId().trim());
+        if (a.getRoomId() != null) a.setRoomId(a.getRoomId().trim());
+    }
+
+    private boolean isBlank(String s) { return s == null || s.trim().isEmpty(); }
 }
