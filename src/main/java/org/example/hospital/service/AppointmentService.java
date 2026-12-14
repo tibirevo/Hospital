@@ -65,12 +65,12 @@ public class AppointmentService {
                                                    LocalDate dateFrom, LocalDate dateTo,
                                                    String sortBy, String sortDir) {
         Comparator<Appointment> comparator = switch (sortBy == null ? "id" : sortBy) {
-            case "patientId" -> Comparator.comparing(Appointment::getPatientId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "roomId" -> Comparator.comparing(Appointment::getRoomId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "patientId" -> Comparator.comparing(Appointment::getPatientId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            case "departmentId" -> Comparator.comparing(Appointment::getDepartmentId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            case "roomId" -> Comparator.comparing(Appointment::getRoomId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
             case "admissionDate" -> Comparator.comparing(Appointment::getAdmissionDate, Comparator.nullsLast(Comparator.naturalOrder()));
             case "status" -> Comparator.comparing(a -> a.getStatus() == null ? "" : a.getStatus().name());
-            default -> Comparator.comparing(Appointment::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Appointment::getId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();

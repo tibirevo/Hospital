@@ -45,10 +45,10 @@ public class NurseService {
     public List<Nurse> findFilteredAndSorted(String name, String departmentId, Nurse.QualificationLevel qualificationLevel,
                                              String sortBy, String sortDir) {
         Comparator<Nurse> comparator = switch (sortBy == null ? "id" : sortBy) {
-            case "name" -> Comparator.comparing(Nurse::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "name" -> Comparator.comparing(Nurse::getName, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            case "departmentId" -> Comparator.comparing(Nurse::getDepartmentId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
             case "qualificationLevel" -> Comparator.comparing(n -> n.getQualificationLevel() == null ? "" : n.getQualificationLevel().name());
-            default -> Comparator.comparing(Nurse::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Nurse::getId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();

@@ -57,9 +57,9 @@ public class MedicalStaffAppointmentService {
     public List<MedicalStaffAppointment> findFilteredAndSorted(String appointmentId, String medicalStaffId,
                                                                String staffType, String sortBy, String sortDir) {
         Comparator<MedicalStaffAppointment> comparator = switch (sortBy == null ? "id" : sortBy) {
-            case "appointmentId" -> Comparator.comparing(MedicalStaffAppointment::getAppointmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            case "medicalStaffId" -> Comparator.comparing(MedicalStaffAppointment::getMedicalStaffId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            default -> Comparator.comparing(MedicalStaffAppointment::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "appointmentId" -> Comparator.comparing(MedicalStaffAppointment::getAppointmentId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            case "medicalStaffId" -> Comparator.comparing(MedicalStaffAppointment::getMedicalStaffId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            default -> Comparator.comparing(MedicalStaffAppointment::getId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();

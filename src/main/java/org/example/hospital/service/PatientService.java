@@ -32,10 +32,10 @@ public class PatientService {
     public List<Patient> findFilteredAndSorted(String name, String diagnosis, LocalDate birthDateFrom,
                                                LocalDate birthDateTo, String sortBy, String sortDir) {
         Comparator<Patient> comparator = switch (sortBy == null ? "id" : sortBy) {
-            case "name" -> Comparator.comparing(Patient::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "name" -> Comparator.comparing(Patient::getName, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
             case "birthDate" -> Comparator.comparing(Patient::getBirthDate, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "diagnosis" -> Comparator.comparing(Patient::getDiagnosis, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            default -> Comparator.comparing(Patient::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "diagnosis" -> Comparator.comparing(Patient::getDiagnosis, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
+            default -> Comparator.comparing(Patient::getId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();

@@ -42,11 +42,11 @@ public class RoomService {
     public List<Room> findFilteredAndSorted(String number, String departmentId, Room.RoomStatus status,
                                             Integer minCapacity, String sortBy, String sortDir) {
         Comparator<Room> comparator = switch (sortBy == null ? "id" : sortBy) {
-            case "number" -> Comparator.comparing(Room::getNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "number" -> Comparator.comparing(Room::getNumber, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
             case "capacity" -> Comparator.comparing(Room::getCapacity, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "departmentId" -> Comparator.comparing(Room::getDepartmentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            case "departmentId" -> Comparator.comparing(Room::getDepartmentId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
             case "status" -> Comparator.comparing(r -> r.getStatus() == null ? "" : r.getStatus().name());
-            default -> Comparator.comparing(Room::getId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            default -> Comparator.comparing(Room::getId, Comparator.nullsLast(NormalOrderComparator.INSTANCE));
         };
         if ("desc".equalsIgnoreCase(sortDir)) {
             comparator = comparator.reversed();
